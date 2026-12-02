@@ -297,12 +297,12 @@ if ($script:HasPro) {
         $launcher = Join-Path $Root 'pro\launch-pro-window.ps1'
         Start-Process -FilePath $ps -WindowStyle Normal -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $launcher + '"'),'-Name',$Feature)
     }.GetNewClosure()
-    $null = Add-MenuItem $proMenu 'PHP Frameworks' { Show-PageTab 3 } -Name 'proFrameworks'
+    $null = Add-MenuItem $proMenu 'Health Dashboard' { & $launchWindow 'health' } -Name 'proHealth'
     Add-MenuSeparator $proMenu
     $null = Add-MenuItem $proMenu 'Backups' { & $launchWindow 'backups' } -Name 'proBackups'
     $null = Add-MenuItem $proMenu 'Xdebug' { & $launchWindow 'xdebug' } -Name 'proXdebug'
     $null = Add-MenuItem $proMenu 'Git' { & $launchWindow 'git' } -Name 'proGit'
-    $null = Add-MenuItem $proMenu 'Mailpit Web Inbox' { & $launchWindow 'mailpit' } -Name 'proMailpit'
+    $null = Add-MenuItem $proMenu 'Mailpit Pro' { & $launchWindow 'mailpit' } -Name 'proMailpit'
     $null = Add-MenuItem $proMenu 'Licence info' { Start-Process -FilePath (Join-Path $Root 'pro\wampdeck-pro.cmd') -ArgumentList 'license' -WorkingDirectory (Join-Path $Root 'pro') } -Name 'proLicence'
 }
 # ---------------------------------------------------------------- menus
