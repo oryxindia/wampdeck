@@ -298,6 +298,7 @@ if ($script:HasPro) {
         Start-Process -FilePath $ps -WindowStyle Normal -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $launcher + '"'),'-Name',$Feature)
     }.GetNewClosure()
     $null = Add-MenuItem $proMenu 'Health Dashboard' { & $launchWindow 'health' } -Name 'proHealth'
+    $null = Add-MenuItem $proMenu 'Logs & Inspector' { & $launchWindow 'logs' } -Name 'proLogs'
     Add-MenuSeparator $proMenu
     $null = Add-MenuItem $proMenu 'Backups' { & $launchWindow 'backups' } -Name 'proBackups'
     $null = Add-MenuItem $proMenu 'Xdebug' { & $launchWindow 'xdebug' } -Name 'proXdebug'
