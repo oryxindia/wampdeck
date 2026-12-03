@@ -301,6 +301,9 @@ if ($script:HasPro) {
     $null = Add-MenuItem $proMenu 'Logs & Inspector' { & $launchWindow 'logs' } -Name 'proLogs'
     $null = Add-MenuItem $proMenu 'Deploy Pull' { & $launchWindow 'deploy' } -Name 'proDeployPull'
     $null = Add-MenuItem $proMenu 'PHP Config & Extensions' { & $launchWindow 'phpconfig' } -Name 'proPhpConfig'
+    $null = Add-MenuItem $proMenu 'Share Preview' { & $launchWindow 'preview' } -Name 'proPreview'
+    $null = Add-MenuItem $proMenu 'Node & Queue Manager' { & $launchWindow 'nodequeue' } -Name 'proNodeQueue'
+    $null = Add-MenuItem $proMenu 'Service Packs' { & $launchWindow 'packs' } -Name 'proPacks'
     Add-MenuSeparator $proMenu
     $null = Add-MenuItem $proMenu 'Backups' { & $launchWindow 'backups' } -Name 'proBackups'
     $null = Add-MenuItem $proMenu 'Xdebug' { & $launchWindow 'xdebug' } -Name 'proXdebug'
