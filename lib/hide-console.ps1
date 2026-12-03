@@ -1,11 +1,23 @@
-# Hide the console window only when this script was launched from a desktop
-# shortcut, Explorer, or a .cmd file. When launched from another terminal or a
-# build tool, the console is left alone so the caller is never affected.
+# Hide the console for GUI child processes. CLI scripts do not dot-source this
+# file, so command-line output stays visible where it is needed.
+#
+# Hide when started from a desktop shortcut, Explorer, cmd, wscript, the
+# WampDeck launcher, OR from the WampDeck panel / another Pro GUI window.
+# A build tool or unrelated terminal is never affected.
 
 $parentId = (Get-CimInstance Win32_Process -Filter "ProcessId = $PID" -ErrorAction SilentlyContinue).ParentProcessId
 $parentName = ''
-if ($parentId) { $parentName = (Get-Process -Id $parentId -ErrorAction SilentlyContinue).ProcessName }
-if ($parentName -in @('explorer', 'cmd', 'wscript', 'cscript', 'WampDeck', 'conhost')) {
+$parentCommand = ''
+if ($parentId) {
+    $parent = Get-CimInstance Win32_Process -Filter "ProcessId = $parentId" -ErrorAction SilentlyContinue
+    if ($parent) {
+        $parentName = [string]$parent.Name
+        $parentCommand = [string]$parent.CommandLine
+    }
+}
+$fromWampDeck = $parentName -in @('explorer', 'cmd', 'wscript', 'cscript', 'WampDeck', 'conhost') -or
+                $parentCommand -match 'panel\.ps1|launch-pro-window\.ps1|wampdeck-pro-hub\.ps1|wampdeck-pro-gui\.ps1|launch-frameworks\.ps1'
+if ($fromWampDeck) {
     Add-Type @'
 using System;
 using System.Runtime.InteropServices;
