@@ -227,7 +227,7 @@ function Update-GuiLanguageTexts {
     Set-MenuItemText -Name 'toolsSyncHosts' -Text (Get-WampDeckString 'SyncHosts' -Language $lang)
     Set-MenuItemText -Name 'toolsEditHosts' -Text (Get-WampDeckString 'EditHosts' -Language $lang)
     Set-MenuItemText -Name 'toolsCerts' -Text (Get-WampDeckString 'CertificatesFolder' -Language $lang)
-    Set-MenuItemText -Name 'menuSettings' -Text (Get-WampDeckString 'Settings' -Language $lang)
+    Set-MenuItemText -Name 'menuSettings' -Text 'Open settings...'
     Set-MenuItemText -Name 'menuPhpExt' -Text (Get-WampDeckString 'PhpExtensions' -Language $lang)
     Set-MenuItemText -Name 'menuPhpVersion' -Text ((Get-WampDeckString 'Php' -Language $lang) + ' ' + $State.phpVersion)
     Set-MenuItemText -Name 'menuWebServer' -Text ((Get-WampDeckString 'WebServer' -Language $lang) + ' ' + $State.webServer)
@@ -291,7 +291,7 @@ if ($script:HasPro) {
         $hub = Join-Path $Root 'pro\wampdeck-pro-hub.ps1'
         Start-Process -FilePath $ps -WindowStyle Normal -ArgumentList @('-Sta','-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $hub + '"'),'-StartTab',[string]$Tab)
     }.GetNewClosure()
-    $null = Add-MenuItem $proMenu 'Premium Toolkit' { & $launchHub 0 } -Name 'proToolkit'
+    $null = Add-MenuItem $proMenu 'More Pro Tools' { & $launchHub 0 } -Name 'proToolkit'
     $launchWindow = {
         param([string]$Feature)
         $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -373,7 +373,7 @@ $null = Add-MenuItem $toolsMenu (Get-WampDeckString 'SyncHosts') { Start-GuiScri
 $null = Add-MenuItem $toolsMenu (Get-WampDeckString 'EditHosts') { Start-GuiScript -ScriptName 'hosts.ps1' -Arguments @('-Open') -Label (Get-WampDeckString 'HostsOpening') | Out-Null } -Name 'toolsEditHosts'
 $null = Add-MenuItem $toolsMenu (Get-WampDeckString 'CertificatesFolder') { Open-Folder $SslDir } -Name 'toolsCerts'
 
-$null = Add-MenuItem $settingsMenu (Get-WampDeckString 'Settings') { Show-SettingsAction } -Name 'menuSettings'
+$null = Add-MenuItem $settingsMenu 'Open settings...' { Show-SettingsAction } -Name 'menuSettings'
 $null = Add-MenuItem $settingsMenu (Get-WampDeckString 'PhpExtensions') { Show-ExtensionsAction } -Name 'menuPhpExt'
 Add-MenuSeparator $settingsMenu
 
