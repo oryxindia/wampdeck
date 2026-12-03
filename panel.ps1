@@ -8,6 +8,7 @@ param([switch]$Tray)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\bootstrap.ps1')
+. (Join-Path $PSScriptRoot 'lib\ui-size.ps1')
 . (Join-Path $PSScriptRoot 'lib\hide-console.ps1')
 . (Join-Path $PSScriptRoot 'lib\gui.ps1')
 . (Join-Path $PSScriptRoot 'lib\gui-dialogs.ps1')
@@ -116,8 +117,8 @@ public static class WampDeckAppId {
 # ---------------------------------------------------------------- form
 $form = New-Object System.Windows.Forms.Form
 $form.Text = Get-WampDeckString 'AppTitle'
-$form.ClientSize = New-Object System.Drawing.Size(940, 668)
-$form.MinimumSize = New-Object System.Drawing.Size(900, 620)
+Set-WampDeckFormSize -Form $form
+
 $form.StartPosition = 'CenterScreen'
 # RTL layout is fixed at install time only; Settings language changes do not touch it.
 if ([string]$State['layout'] -eq 'rtl') {

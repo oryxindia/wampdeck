@@ -2,6 +2,7 @@
 # Runs once after installation. Chooses UI language and fixes the layout
 # (Arabic = RTL). Changing language later in Settings only changes text.
 param([switch]$Force)
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'lib\ui-size.ps1')
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'lib\hide-console.ps1')
 
 $ErrorActionPreference = 'Stop'
@@ -21,7 +22,7 @@ $choices = @($script:CompleteLanguages)
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'WampDeck - ' + (Get-WampDeckString 'FirstRunTitle' -Language 'en')
-$form.Size = New-Object System.Drawing.Size(520, 250)
+Set-WampDeckFormSize -Form $form
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
