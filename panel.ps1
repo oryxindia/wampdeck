@@ -311,7 +311,7 @@ if ($script:HasPro) {
     $null = Add-MenuItem $proMenu 'Xdebug' { & $launchWindow 'xdebug' } -Name 'proXdebug'
     $null = Add-MenuItem $proMenu 'Git' { & $launchWindow 'git' } -Name 'proGit'
     $null = Add-MenuItem $proMenu 'Mailpit Pro' { & $launchWindow 'mailpit' } -Name 'proMailpit'
-    $null = Add-MenuItem $proMenu 'Licence info' { Start-Process -FilePath (Join-Path $Root 'pro\wampdeck-pro.cmd') -ArgumentList 'license' -WorkingDirectory (Join-Path $Root 'pro') } -Name 'proLicence'
+    $null = Add-MenuItem $proMenu 'Licence Info' { & $launchWindow 'licence' } -Name 'proLicence'
 }
 # ---------------------------------------------------------------- menus
 function Open-Folder {
