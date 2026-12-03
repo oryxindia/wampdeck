@@ -299,6 +299,7 @@ if ($script:HasPro) {
     }.GetNewClosure()
     $null = Add-MenuItem $proMenu 'Health Dashboard' { & $launchWindow 'health' } -Name 'proHealth'
     $null = Add-MenuItem $proMenu 'Logs & Inspector' { & $launchWindow 'logs' } -Name 'proLogs'
+    $null = Add-MenuItem $proMenu 'Deploy Pull' { & $launchWindow 'deploy' } -Name 'proDeployPull'
     Add-MenuSeparator $proMenu
     $null = Add-MenuItem $proMenu 'Backups' { & $launchWindow 'backups' } -Name 'proBackups'
     $null = Add-MenuItem $proMenu 'Xdebug' { & $launchWindow 'xdebug' } -Name 'proXdebug'
