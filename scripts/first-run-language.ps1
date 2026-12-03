@@ -2,6 +2,7 @@
 # Runs once after installation. Chooses UI language and fixes the layout
 # (Arabic = RTL). Changing language later in Settings only changes text.
 param([switch]$Force)
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'lib\hide-console.ps1')
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms

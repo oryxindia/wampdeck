@@ -8,6 +8,7 @@ param([switch]$Tray)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\bootstrap.ps1')
+. (Join-Path $PSScriptRoot 'lib\hide-console.ps1')
 . (Join-Path $PSScriptRoot 'lib\gui.ps1')
 . (Join-Path $PSScriptRoot 'lib\gui-dialogs.ps1')
 . (Join-Path $PSScriptRoot 'lib\gui-settings.ps1')
