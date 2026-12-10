@@ -245,6 +245,7 @@ function Update-GuiLanguageTexts {
     Set-MenuItemText -Name 'menuTopProject' -Text (Get-WampDeckString 'Project' -Language $lang)
     Set-MenuItemText -Name 'menuTopTools' -Text (Get-WampDeckString 'Tools' -Language $lang)
     if ($script:HasPro) { Set-MenuItemText -Name 'menuTopPro' -Text 'Pro' }
+if ($script:HasPro) { Set-MenuItemText -Name 'proApiStudio' -Text (Get-WampDeckString 'ProApiStudio' -Language $lang) }
     Set-MenuItemText -Name 'menuTopSettings' -Text (Get-WampDeckString 'Settings' -Language $lang)
     Set-MenuItemText -Name 'menuTopHelp' -Text (Get-WampDeckString 'Help' -Language $lang)
     Set-MenuItemText -Name 'menuLanguage' -Text (Get-WampDeckString 'Language' -Language $lang)
@@ -301,6 +302,7 @@ if ($script:HasPro) {
     }.GetNewClosure()
     $null = Add-MenuItem $proMenu 'Health Dashboard' { & $launchWindow 'health' } -Name 'proHealth'
     $null = Add-MenuItem $proMenu 'Logs & Inspector' { & $launchWindow 'logs' } -Name 'proLogs'
+$null = Add-MenuItem $proMenu 'API & Code Studio' { & $launchWindow 'apistudio' } -Name 'proApiStudio'
     $null = Add-MenuItem $proMenu 'Deploy Pull' { & $launchWindow 'deploy' } -Name 'proDeployPull'
     $null = Add-MenuItem $proMenu 'PHP Config & Extensions' { & $launchWindow 'phpconfig' } -Name 'proPhpConfig'
     $null = Add-MenuItem $proMenu 'Share Preview' { & $launchWindow 'preview' } -Name 'proPreview'

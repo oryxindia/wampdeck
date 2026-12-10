@@ -36,6 +36,15 @@ $script:WampDeckLanguages = @(
 
 $script:UiStrings = @{
     AppTitle         = @{ en = 'WampDeck';        hi = 'वाम्पडेक' }
+    ProApiStudio     = @{
+        en = 'API & Code Studio'; hi = 'एपीआई और कोड स्टूडियो'; ur = 'API اور کوڈ اسٹوڈیو'; ar = 'استوديو API والكود'
+        'zh-CN' = 'API 与代码工作室'; 'zh-TW' = 'API 與程式碼工作室'; fr = 'Studio API et code'; de = 'API- & Code-Studio'
+        cs = 'API a kódové studio'; es = 'Estudio de API y código'; ru = 'Студия API и кода'; ja = 'APIとコードスタジオ'
+        ko = 'API 및 코드 스튜디오'; pt = 'Estúdio de API e código'; it = 'Studio API e codice'; tr = 'API ve Kod Stüdyosu'
+        nl = 'API- en codestudio'; pl = 'Studio API i kodu'; sv = 'API- och kodstudio'; el = 'Στούντιο API και κώδικα'
+        hu = 'API és kódstúdió'; ro = 'Studio API și cod'; th = 'สตูดิโอ API และโค้ด'; vi = 'Studio API và mã'
+        ca = 'Estudi d API i codi'; hr = 'API i kod studio'; id = 'Studio API & Kode'; sk = 'API a kódové štúdio'; sr = 'API и код студио'
+    }
     AppSubtitle      = @{ en = 'Portable PHP development stack'; hi = 'पोर्टेबल PHP डेवलपमेंट स्टैक' }
     Stack            = @{ en = 'Stack';           hi = 'स्टैक' }
     Project          = @{ en = 'Project';         hi = 'प्रोजेक्ट' }
