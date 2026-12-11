@@ -302,7 +302,7 @@ if ($script:HasPro) {
     }.GetNewClosure()
     $null = Add-MenuItem $proMenu 'Health Dashboard' { & $launchWindow 'health' } -Name 'proHealth'
     $null = Add-MenuItem $proMenu 'Logs & Inspector' { & $launchWindow 'logs' } -Name 'proLogs'
-$null = Add-MenuItem $proMenu 'API & Code Studio' { & $launchWindow 'apistudio' } -Name 'proApiStudio'
+    $null = Add-MenuItem $proMenu 'API & Code Studio' { & $launchWindow 'apistudio' } -Name 'proApiStudio'
     $null = Add-MenuItem $proMenu 'Deploy Pull' { & $launchWindow 'deploy' } -Name 'proDeployPull'
     $null = Add-MenuItem $proMenu 'PHP Config & Extensions' { & $launchWindow 'phpconfig' } -Name 'proPhpConfig'
     $null = Add-MenuItem $proMenu 'Share Preview' { & $launchWindow 'preview' } -Name 'proPreview'
