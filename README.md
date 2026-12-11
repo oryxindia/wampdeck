@@ -1,8 +1,14 @@
 # WampDeck
 
+**Website: [https://wampdeck.com](https://wampdeck.com)**
+
 A portable **PHP + Apache/Nginx + MySQL** development stack for Windows, modelled on Laragon: multi-PHP, automatic virtual hosts, trusted local HTTPS, Mailpit, Redis/Memcached, one-click WordPress/Laravel, a Laragon-style terminal, and a native tray panel.
 
 No Windows services and no permanent admin rights. Everything lives inside one folder; an optional `WampDeck-Setup.exe` puts that folder in place and prepares it for you.
+
+| Projects | PHP frameworks | Tools |
+|:---:|:---:|:---:|
+| ![WampDeck project list with local and .test URLs](docs/screenshots/projects.png) | ![One-click PHP framework installer](docs/screenshots/php-frameworks.png) | ![Built-in developer tools](docs/screenshots/tools.png) |
 
 ## What's inside
 
