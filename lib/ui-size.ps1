@@ -13,6 +13,10 @@ function Get-WampDeckMainSize {
 function Set-WampDeckFormSize {
     param([Parameter(Mandatory = $true)]$Form)
     $Form.ClientSize = Get-WampDeckMainSize
+    # The layout is designed only for 940 x 668. Maximizing leaves a large
+    # empty area and breaks alignment, so keep every window at its fixed size.
+    $Form.MaximizeBox = $false
+    $Form.WindowState = [System.Windows.Forms.FormWindowState]::Normal
 }
 
 # Every WampDeck / Pro window uses the same branded icon, never the default
