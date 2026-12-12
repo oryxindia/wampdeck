@@ -286,13 +286,6 @@ $script:menuItemRegistry['menuTopSettings'] = $settingsMenu
 $script:menuItemRegistry['menuTopHelp'] = $helpMenu
 
 if ($script:HasPro) {
-    $launchHub = {
-        param([int]$Tab)
-        $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $hub = Join-Path $Root 'pro\wampdeck-pro-hub.ps1'
-        Start-Process -FilePath $ps -WindowStyle Hidden -ArgumentList @('-Sta','-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $hub + '"'),'-StartTab',[string]$Tab)
-    }.GetNewClosure()
-    $null = Add-MenuItem $proMenu 'More Pro Tools' { & $launchHub 0 } -Name 'proToolkit'
     $launchWindow = {
         param([string]$Feature)
         $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
