@@ -4,6 +4,7 @@ function Show-SettingsDialog {
     param($Owner)
 
     $form = New-Object System.Windows.Forms.Form
+    Set-WampDeckFormIcon -Form $form
     $form.Text = 'WampDeck settings'
     $form.Size = New-Object System.Drawing.Size(520, 680)
     $form.StartPosition = 'CenterParent'
@@ -156,6 +157,7 @@ function Show-ExtensionsDialog {
     param($Owner)
 
     $form = New-Object System.Windows.Forms.Form
+    Set-WampDeckFormIcon -Form $form
     $form.Text = "PHP $($State.phpVersion) extensions"
     $form.Size = New-Object System.Drawing.Size(420, 560)
     $form.StartPosition = 'CenterParent'

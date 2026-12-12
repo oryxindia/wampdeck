@@ -21,6 +21,7 @@ if ((-not $Force) -and $State['languageSelected']) { exit 0 }
 $choices = @($script:CompleteLanguages)
 
 $form = New-Object System.Windows.Forms.Form
+Set-WampDeckFormIcon -Form $form
 $form.Text = 'WampDeck - ' + (Get-WampDeckString 'FirstRunTitle' -Language 'en')
 Set-WampDeckFormSize -Form $form
 $form.StartPosition = 'CenterScreen'

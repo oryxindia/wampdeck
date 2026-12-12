@@ -5,6 +5,7 @@ function Show-ProjectDialog {
 
     $script:projectDialogResult = $null
     $form = New-Object System.Windows.Forms.Form
+    Set-WampDeckFormIcon -Form $form
     $form.Text = 'New project'
     $form.Size = New-Object System.Drawing.Size(460, 330)
     $form.StartPosition = 'CenterParent'
@@ -116,6 +117,7 @@ function Show-PortConflictDialog {
     param($Owner, $Conflicts)
 
     $form = New-Object System.Windows.Forms.Form
+    Set-WampDeckFormIcon -Form $form
     $form.Text = 'Port conflict'
     $form.Size = New-Object System.Drawing.Size(600, 380)
     $form.StartPosition = 'CenterParent'
@@ -192,6 +194,7 @@ function Show-CmsDialog {
     $catalog = $script:cmsDialogCatalog
 
     $form = New-Object System.Windows.Forms.Form
+    Set-WampDeckFormIcon -Form $form
     $form.Text = 'Install a CMS'
     $form.Size = New-Object System.Drawing.Size(536, 470)
     $form.StartPosition = 'CenterParent'
@@ -406,6 +409,7 @@ function Show-CmsResultDialog {
     if (-not $Result) { return }
 
     $form = New-Object System.Windows.Forms.Form
+    Set-WampDeckFormIcon -Form $form
     $form.Text = 'CMS installed'
     $form.Size = New-Object System.Drawing.Size(676, 500)
     $form.StartPosition = 'CenterParent'

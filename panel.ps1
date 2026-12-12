@@ -291,14 +291,14 @@ if ($script:HasPro) {
         param([int]$Tab)
         $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
         $hub = Join-Path $Root 'pro\wampdeck-pro-hub.ps1'
-        Start-Process -FilePath $ps -WindowStyle Normal -ArgumentList @('-Sta','-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $hub + '"'),'-StartTab',[string]$Tab)
+        Start-Process -FilePath $ps -WindowStyle Hidden -ArgumentList @('-Sta','-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $hub + '"'),'-StartTab',[string]$Tab)
     }.GetNewClosure()
     $null = Add-MenuItem $proMenu 'More Pro Tools' { & $launchHub 0 } -Name 'proToolkit'
     $launchWindow = {
         param([string]$Feature)
         $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
         $launcher = Join-Path $Root 'pro\launch-pro-window.ps1'
-        Start-Process -FilePath $ps -WindowStyle Normal -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $launcher + '"'),'-Name',$Feature)
+        Start-Process -FilePath $ps -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $launcher + '"'),'-Name',$Feature)
     }.GetNewClosure()
     $null = Add-MenuItem $proMenu 'Health Dashboard' { & $launchWindow 'health' } -Name 'proHealth'
     $null = Add-MenuItem $proMenu 'Logs & Inspector' { & $launchWindow 'logs' } -Name 'proLogs'

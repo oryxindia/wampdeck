@@ -787,6 +787,7 @@ function Show-WampDeckUpdateCheck {
             return
         }
         $f = New-Object System.Windows.Forms.Form
+        Set-WampDeckFormIcon -Form $f
         $f.Text = 'WampDeck Update'
         $f.Size = New-Object System.Drawing.Size(460, 210)
         $f.StartPosition = 'CenterParent'
