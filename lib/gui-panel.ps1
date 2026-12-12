@@ -84,34 +84,20 @@ function Start-GuiScript {
         '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (ConvertTo-ProcessArgument $scriptPath)
     ) + @($Arguments | ForEach-Object { ConvertTo-ProcessArgument ([string]$_) })
 
-    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
-    $startInfo.FileName = 'powershell.exe'
-    $startInfo.Arguments = ($argList -join ' ')
-    $startInfo.WorkingDirectory = $Root
-    $startInfo.UseShellExecute = $false
-    $startInfo.CreateNoWindow = $true
-    $startInfo.RedirectStandardOutput = $true
-    $startInfo.RedirectStandardError = $true
-
-    $process = New-Object System.Diagnostics.Process
-    $process.StartInfo = $startInfo
-    try {
-        if (-not $process.Start()) { throw 'The background process did not start.' }
-    } catch {
-        Show-GuiError "Could not start $ScriptName`n$($_.Exception.Message)"
-        return $false
-    }
-
-    # Start-Process -PassThru with redirected output does not expose ExitCode
-    # on Windows PowerShell 5.1. System.Diagnostics.Process does, and these
-    # asynchronous reads keep a chatty child from blocking on a full pipe.
-    $script:bgOutTask = $process.StandardOutput.ReadToEndAsync()
-    $script:bgErrTask = $process.StandardError.ReadToEndAsync()
+    # Never use undrained stdout/stderr pipes here: a grandchild retaining the
+    # write handle used to block .Result on the UI thread forever. Redirect
+    # straight to files instead.
+    $process = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList `
+        -WorkingDirectory $Root -WindowStyle Hidden `
+        -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
 
     $script:bgProcess = $process
     $script:bgOut = $out
     $script:bgErr = $err
     $script:bgLabel = $Label
+    $script:bgStarted = Get-Date
+    $script:bgOutTask = $null
+    $script:bgErrTask = $null
     $script:bgTimer.Start()
     Set-UiBusy $true $Label
     return $true
@@ -126,7 +112,7 @@ function Set-UiBusy {
     if ($script:form) {
         $script:form.Cursor = if ($Busy) { [System.Windows.Forms.Cursors]::WaitCursor } else { [System.Windows.Forms.Cursors]::Default }
     }
-    [System.Windows.Forms.Application]::DoEvents()
+    # No Application.DoEvents(): it re-enters handlers while state is half-set.
 }
 
 function Sync-StackState {
@@ -157,7 +143,14 @@ function Complete-BgJob {
     $process = $script:bgProcess
     if (-not $process) { return }
     $process.Refresh()
-    if (-not $process.HasExited) { return }
+    if (-not $process.HasExited) {
+        # Hard timeout for a hung helper; never let it live forever.
+        if ($script:bgStarted -and ((Get-Date) - $script:bgStarted).TotalMinutes -gt 10) {
+            Write-UiWatchdog -Handler 'Complete-BgJob' -ElapsedMs 600000 -Detail 'background helper killed after 10 min'
+            try { $process.Kill() } catch { }
+        }
+        return
+    }
 
     $code = 0
     try { $code = [int]$process.ExitCode } catch { $code = 0 }
@@ -166,13 +159,7 @@ function Complete-BgJob {
     Set-UiBusy $false 'Ready'
     Sync-StackState
 
-    # Flush the asynchronous stream reads before the output files are tailed.
-    try {
-        if ($script:bgOutTask) { [System.IO.File]::WriteAllText($script:bgOut, [string]$script:bgOutTask.Result) }
-    } catch { }
-    try {
-        if ($script:bgErrTask) { [System.IO.File]::WriteAllText($script:bgErr, [string]$script:bgErrTask.Result) }
-    } catch { }
+    # Output already went to files - no .Result / pipe drain on the UI thread.
     $script:bgOutTask = $null
     $script:bgErrTask = $null
     try { $process.Dispose() } catch { }
@@ -183,7 +170,7 @@ function Complete-BgJob {
     }
     $tail = @($tail | Where-Object { $_ -and $_.Trim() })
 
-    Refresh-Ui
+    Update-UiFromStatusSnapshot
     Refresh-Projects
 
     $pendingCms = $script:pendingCmsResultFile
@@ -223,20 +210,21 @@ function Complete-BgJob {
     }
 }
 
-function Refresh-Ui {
-    try { $status = Get-StackStatus } catch { return }
-    $script:lastStatus = $status
+function Apply-UiStatus {
+    param($Status)
+    if (-not $Status) { return }
+    $script:lastStatus = $Status
 
     if ($script:cardPhpValue) {
         $script:cardPhpValue.Text = ((Get-WampDeckString 'Php') + " " + $State.phpVersion)
-        $script:cardPhpDetail.Text = "$($status.PhpAlive)/$($status.PhpExpected) FastCGI workers"
+        $script:cardPhpDetail.Text = "$($Status.PhpAlive)/$($Status.PhpExpected) FastCGI workers"
     }
     if ($script:cardWebValue) {
         $script:cardWebValue.Text = (Get-WampDeckString 'WebServer')
         $script:cardWebDetail.Text = "port $HttpPort" + $(if ($State.ssl) { "  +  https $HttpsPort" } else { '' })
     }
     if ($script:cardDbValue) {
-        $script:cardDbValue.Text = if ($status.MysqlRunning) { ((Get-WampDeckString 'MySql') + ' 8.4') } else { (Get-WampDeckString 'Database') }
+        $script:cardDbValue.Text = if ($Status.MysqlRunning) { ((Get-WampDeckString 'MySql') + ' 8.4') } else { (Get-WampDeckString 'Database') }
         $script:cardDbDetail.Text = "port $MysqlPort, root / empty"
     }
     if ($script:cardToolsValue) {
@@ -245,37 +233,67 @@ function Refresh-Ui {
         if ($State.redis) { $enabled += 'Redis' }
         if ($State.memcached) { $enabled += 'Memcached' }
         $lang = Get-WampDeckLanguage
-    $script:cardToolsValue.Text = if ($enabled.Count -eq 1) { (Get-WampDeckString 'ServiceCount' -Language $lang -Format 1) } elseif ($enabled.Count) { (Get-WampDeckString 'ServiceCountPl' -Language $lang -Format $enabled.Count) } else { 'Optional services' }
+        $script:cardToolsValue.Text = if ($enabled.Count -eq 1) { (Get-WampDeckString 'ServiceCount' -Language $lang -Format 1) } elseif ($enabled.Count) { (Get-WampDeckString 'ServiceCountPl' -Language $lang -Format $enabled.Count) } else { 'Optional services' }
         $script:cardToolsDetail.Text = if ($enabled.Count) { $enabled -join ', ' } else { 'enable from Settings' }
     }
 
     if ($script:headerBadge) {
-        $online = Test-WampDeckInternet
+        $online = [bool]$Status.Online
         $script:headerBadge.Text = if ($online) { (Get-WampDeckString 'Online') } else { (Get-WampDeckString 'Offline') }
         $script:headerBadge.ForeColor = if ($online) { $script:GuiColors.Accent } else { $script:GuiColors.Red }
     }
 
     if ($script:statusHosts) {
-        try { $hosts = Get-HostsStatus } catch { $hosts = $null }
-        if ($hosts) {
+        $hosts = $Status.Hosts
+        if ($null -ne $Status.HostsSynced) {
+            $script:statusHosts.Text = if ($Status.HostsSynced) { 'hosts: synced' } else { 'hosts: missing entries' }
+            $script:statusHosts.ForeColor = if ($Status.HostsSynced) { $script:GuiColors.Accent } else { $script:GuiColors.Yellow }
+        } elseif ($hosts) {
             $script:statusHosts.Text = if ($hosts.Synced) { "hosts: synced ($($hosts.Present))" } else { "hosts: missing $($hosts.Missing.Count)" }
             $script:statusHosts.ForeColor = if ($hosts.Synced) { $script:GuiColors.Accent } else { $script:GuiColors.Yellow }
         }
     }
     if ($script:statusSsl) {
+        $trusted = $Status.CaTrusted
         $script:statusSsl.Text = if ($State.ssl) {
-            if (Test-CaTrusted) { (Get-WampDeckString 'SslOn') } else { (Get-WampDeckString 'SslOnCaUntrusted') }
+            if ($trusted) { (Get-WampDeckString 'SslOn') } else { (Get-WampDeckString 'SslOnCaUntrusted') }
         } else { (Get-WampDeckString 'SslOff') }
-        $script:statusSsl.ForeColor = if ($State.ssl -and (Test-CaTrusted)) { $script:GuiColors.Accent } elseif ($State.ssl) { $script:GuiColors.Yellow } else { $script:GuiColors.Muted }
+        $script:statusSsl.ForeColor = if ($State.ssl -and $trusted) { $script:GuiColors.Accent } elseif ($State.ssl) { $script:GuiColors.Yellow } else { $script:GuiColors.Muted }
     }
 
-    Refresh-ServiceRows $status
+    Refresh-ServiceRows $Status
     Update-MenuChecks
 
     if ($script:trayIcon) {
-        $any = $status.WebRunning -or $status.MysqlRunning
+        $any = $Status.WebRunning -or $Status.MysqlRunning
         $script:trayIcon.Text = if ($any) { 'WampDeck - running' } else { 'WampDeck - stopped' }
     }
+}
+
+function Refresh-Ui {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        $status = Get-StackStatus
+        if (-not $status) { return }
+        try { $status | Add-Member -NotePropertyName Online -NotePropertyValue (Test-WampDeckInternet) -Force } catch { }
+        try { $status | Add-Member -NotePropertyName Hosts -NotePropertyValue (Get-HostsStatus) -Force } catch { }
+        try { $status | Add-Member -NotePropertyName CaTrusted -NotePropertyValue (Test-CaTrusted) -Force } catch { }
+        Apply-UiStatus $status
+    } finally {
+        $sw.Stop()
+        Write-UiWatchdog -Handler 'Refresh-Ui' -ElapsedMs ([int]$sw.ElapsedMilliseconds)
+    }
+}
+
+function Update-UiFromStatusSnapshot {
+    $snap = $script:UiStatusSnapshot
+    if (-not $snap -or -not $snap['Ready']) { return }
+    $status = $snap['Status']
+    if (-not $status) { return }
+    try { $status | Add-Member -NotePropertyName Online -NotePropertyValue ([bool]$snap['Online']) -Force } catch { }
+    try { $status | Add-Member -NotePropertyName HostsSynced -NotePropertyValue $snap['HostsSynced'] -Force } catch { }
+    try { $status | Add-Member -NotePropertyName CaTrusted -NotePropertyValue $snap['CaTrusted'] -Force } catch { }
+    Apply-UiStatus $status
 }
 
 function Refresh-Projects {
@@ -816,7 +834,7 @@ function Show-WampDeckUpdateCheck {
         $close.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
         $f.Controls.Add($dl); $f.Controls.Add($close)
         $f.CancelButton = $close
-        [void]$f.ShowDialog()
+        try { [void]$f.ShowDialog() } finally { $f.Dispose() }
     } catch {
         Show-GuiError ("Could not check for updates.`r`n" + $_.Exception.Message + "`r`n`r`nVisit https://wampdeck.com for the latest release.")
     }

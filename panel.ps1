@@ -16,6 +16,9 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\gui-panel.ps1')
 . (Join-Path $PSScriptRoot 'lib\i18n.ps1')
 . (Join-Path $PSScriptRoot 'lib\i18n-extra.ps1')
+. (Join-Path $PSScriptRoot 'lib\ui-watchdog.ps1')
+. (Join-Path $PSScriptRoot 'lib\ui-status-service.ps1')
+Initialize-UiWatchdog
 # ---- Pro add-on (optional): framework tab + PRO badge ----
 # Free core stays clean: frameworks are loaded only when a valid Pro
 # licence is present in <root>\pro\license.dat.
@@ -90,14 +93,10 @@ function New-WampDeckIcon {
     return [System.Drawing.Icon]::FromHandle($bitmap.GetHicon())
 }
 
-$script:appIcon = New-WampDeckIcon
-# Prefer the real .ico file for the window/taskbar icon. Windows shows the
-# process icon (PowerShell) in the taskbar when the Form only carries a
-# runtime-generated bitmap icon, so load the shipped .ico when it exists.
-$iconPath = Join-Path $Root 'assets\wampdeck.ico'
-if (Test-Path -LiteralPath $iconPath) {
-    try { $script:appIcon = New-Object System.Drawing.Icon -ArgumentList $iconPath } catch { }
-}
+# Use one cached Icon instance (see lib\ui-size.ps1) instead of creating a
+# fresh GDI handle and overwriting it on startup.
+$script:appIcon = Get-WampDeckAppIcon
+if (-not $script:appIcon) { $script:appIcon = New-WampDeckIcon }
 
 # The panel runs inside powershell.exe. Windows groups taskbar buttons by
 # AppUserModelID, so without an explicit one it shows the PowerShell icon
@@ -1127,19 +1126,40 @@ $form.Add_FormClosing({
     }
 })
 $form.Add_FormClosed({
+    Stop-WampDeckStatusService
     if ($script:activateEvent) { $script:activateEvent.Dispose() }
     [System.Windows.Forms.Application]::Exit()
 })
 
 $script:refreshTimer = New-Object System.Windows.Forms.Timer
 $script:refreshTimer.Interval = 3000
-$script:refreshTimer.Add_Tick({ Refresh-Ui })
+$script:refreshTimer.Add_Tick({
+    $script:refreshTimer.Stop()
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        # UI reads only the in-memory snapshot produced by the background
+        # runspace - no netstat, CIM, HTTP, DNS, file or subprocess work here.
+        Update-UiFromStatusSnapshot
+    } finally {
+        $sw.Stop()
+        Write-UiWatchdog -Handler 'refreshTimer' -ElapsedMs ([int]$sw.ElapsedMilliseconds)
+        $script:refreshTimer.Start()
+    }
+})
 
 $script:bgTimer = New-Object System.Windows.Forms.Timer
 $script:bgTimer.Interval = 500
 $script:bgTimer.Add_Tick({
-    if ($script:activateEvent -and $script:activateEvent.WaitOne(0)) { Show-PanelWindow }
-    Complete-BgJob
+    $script:bgTimer.Stop()
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        if ($script:activateEvent -and $script:activateEvent.WaitOne(0)) { Show-PanelWindow }
+        Complete-BgJob
+    } finally {
+        $sw.Stop()
+        Write-UiWatchdog -Handler 'bgTimer' -ElapsedMs ([int]$sw.ElapsedMilliseconds)
+        $script:bgTimer.Start()
+    }
 })
 
 # ---------------------------------------------------------------- start
@@ -1200,8 +1220,11 @@ function Show-FrameworkInputDialog {
     $cancel.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
     $dlg.Controls.Add($ok); $dlg.Controls.Add($cancel)
     $dlg.AcceptButton = $ok
-    if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { return $tb.Text }
-    return $null
+    $result = $null
+    try {
+        if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $result = $tb.Text }
+    } finally { $dlg.Dispose() }
+    return $result
 }
 
 function New-FrameworkCard {
@@ -1274,6 +1297,7 @@ if ($Tray) {
     $form.ShowInTaskbar = $false
 }
 
+Start-WampDeckStatusService
 $script:refreshTimer.Start()
 $script:bgTimer.Start()
 

@@ -22,10 +22,22 @@ function Set-WampDeckFormSize {
 # Every WampDeck / Pro window uses the same branded icon, never the default
 # PowerShell logo. Path is resolved at call time because $Root is set after
 # this file is dot-sourced in a few launchers.
+$script:WampDeckCachedAppIcon = $null
+$script:WampDeckCachedIconPath = ''
+
 function Get-WampDeckAppIcon {
     $path = Join-Path $Root 'assets\wampdeck.ico'
     if (-not (Test-Path $path)) { return $null }
-    try { return New-Object System.Drawing.Icon -ArgumentList $path } catch { return $null }
+    if ($script:WampDeckCachedAppIcon -and $script:WampDeckCachedIconPath -eq $path) {
+        return $script:WampDeckCachedAppIcon
+    }
+    try {
+        $icon = New-Object System.Drawing.Icon -ArgumentList $path
+        if ($script:WampDeckCachedAppIcon) { try { $script:WampDeckCachedAppIcon.Dispose() } catch { } }
+        $script:WampDeckCachedAppIcon = $icon
+        $script:WampDeckCachedIconPath = $path
+        return $icon
+    } catch { return $null }
 }
 
 function Set-WampDeckFormIcon {

@@ -109,7 +109,7 @@ function Show-ProjectDialog {
     Set-GuiTheme $form
     $form.AcceptButton = $create
     $form.CancelButton = $cancel
-    $null = $form.ShowDialog($Owner)
+    try { $null = $form.ShowDialog($Owner) } finally { $form.Dispose() }
     return $script:projectDialogResult
 }
 
@@ -182,7 +182,7 @@ function Show-PortConflictDialog {
 
     Set-GuiTheme $form
     $form.CancelButton = $cancel
-    $null = $form.ShowDialog($Owner)
+    try { $null = $form.ShowDialog($Owner) } finally { $form.Dispose() }
     return $script:portDialogResult
 }
 
@@ -399,7 +399,7 @@ function Show-CmsDialog {
     Set-GuiTheme $form
     $form.AcceptButton = $create
     $form.CancelButton = $cancel
-    $null = $form.ShowDialog($Owner)
+    try { $null = $form.ShowDialog($Owner) } finally { $form.Dispose() }
     return $script:cmsDialogResult
 }
 
@@ -497,5 +497,5 @@ function Show-CmsResultDialog {
 
     Set-GuiTheme $form
     $form.CancelButton = $close
-    $null = $form.ShowDialog($Owner)
+    try { $null = $form.ShowDialog($Owner) } finally { $form.Dispose() }
 }

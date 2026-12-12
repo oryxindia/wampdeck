@@ -149,7 +149,7 @@ function Show-SettingsDialog {
     Set-GuiTheme $form
     $form.AcceptButton = $save
     $form.CancelButton = $cancel
-    $null = $form.ShowDialog($Owner)
+    try { $null = $form.ShowDialog($Owner) } finally { $form.Dispose() }
     return $script:settingsDialogResult
 }
 
@@ -226,6 +226,6 @@ function Show-ExtensionsDialog {
     Set-GuiTheme $form
     $form.AcceptButton = $ok
     $form.CancelButton = $cancel
-    $null = $form.ShowDialog($Owner)
+    try { $null = $form.ShowDialog($Owner) } finally { $form.Dispose() }
     return $script:extensionsDialogResult
 }
