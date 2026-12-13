@@ -92,7 +92,7 @@ Name: "Serbian"; MessagesFile: "installer\lang\Serbian.isl"
 
 [Components]
 Name: "core"; Description: "WampDeck Free core"; Flags: fixed
-Name: "pro"; Description: "WampDeck Pro add-on (paid, offline licence)"
+Name: "pro"; Description: "WampDeck Pro add-on (paid, offline license)"
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
@@ -122,7 +122,6 @@ Name: "{app}\backup"; Permissions: users-modify
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
-Name: "{group}\WampDeck Pro - Premium Toolkit"; Filename: "{app}\pro\pro-gui.cmd"; WorkingDir: "{app}\pro"; Components: pro
 Name: "{group}\WampDeck Pro - PHP Frameworks"; Filename: "{app}\pro\pro-frameworks.cmd"; WorkingDir: "{app}\pro"; Components: pro
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
