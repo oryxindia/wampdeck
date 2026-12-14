@@ -1,0 +1,75 @@
+WAMPDECK WEBSITE UPDATE — copy/paste list (after 2026-12-13 builds)
+Site: https://wampdeck.com
+Hostinger: cPanel -> File Manager -> public_html -> edit the .html/.php file containing the hashes.
+
+--------------------------------------------------------------------
+1) FREE INSTALLER HASH — replace old with new
+--------------------------------------------------------------------
+OLD:
+c8ea10e7aa497f9b98c7cbbdf9893e058b7e4af8537a42b102c55a4514200b1a
+NEW:
+32fc3a0f7b96bbdb2df7011ebec2d91fd5f31e9db80f77cb6fd24395ea1ae467
+
+--------------------------------------------------------------------
+2) PRO ADD-ON HASH — replace old with new
+--------------------------------------------------------------------
+OLD:
+46a1cf151fa87bc4ec07dcbd9bce9556a378dd26b052d66f8849f0e079c99935
+NEW:
+0b3fa998aafb4d718af54018f593f1dcfa9cdda7fad9a7d969f6018f4acd3524
+
+--------------------------------------------------------------------
+3) SINGLE FULL INSTALLER — add a download button/link (Free + Pro, one exe)
+--------------------------------------------------------------------
+Button/link text:
+Download WampDeck Full (Free + Pro) - v2.0.0
+
+SHA-256 to show beside it:
+a7cc9fd879a1642779fbf3e6a1b9ef1b0c7b61398bdc0d98f2d93d41146a59be
+
+Size text:
+440.7 MiB (462,055,877 bytes)
+
+FAQ entry to add:
+Q: Is there a single installer that installs Free and Pro together?
+A: Yes. "WampDeck Full Setup" installs the free core and the Pro add-on in one run. The separate Free installer and the small Pro Add-On installer are still available for users who want only one of them.
+
+--------------------------------------------------------------------
+4) HASH VERIFY COMMANDS — already on site, keep as-is
+--------------------------------------------------------------------
+Command Prompt:
+certutil -hashfile WampDeck-Setup.exe SHA256
+
+PowerShell:
+Get-FileHash .\WampDeck-Setup.exe -Algorithm SHA256
+
+Use the same command with WampDeckPro-Setup.exe or WampDeck-Full-Setup.exe and
+match against the NEW hashes above.
+
+--------------------------------------------------------------------
+5) OLD TEXT TO REMOVE / EDIT
+--------------------------------------------------------------------
+- Remove any mention of the "More Pro Tools" / "Premium Toolkit" shortcut:
+  that window was removed from Pro. Tools are opened directly from the
+  WampDeck panel Pro menu.
+- The line "Pro Add-On installer (17.5 MiB)" is still correct for the separate
+  add-on; keep it, but present the Full Setup as the recommended option for
+  new Pro customers.
+
+--------------------------------------------------------------------
+6) APPLY STEPS (Hostinger)
+--------------------------------------------------------------------
+1. cPanel -> File Manager -> public_html -> open the file containing the hashes.
+2. Find c8ea10e7 -> Replace with 32fc3a0f.
+3. Find 46a1cf15 -> Replace with 0b3fa998.
+4. Add the Full Setup button/link + hash + size from section 3.
+5. Save, then hard-refresh https://wampdeck.com with Ctrl+F5.
+6. Verify the displayed hashes match the values in this file.
+
+--------------------------------------------------------------------
+NOTE
+--------------------------------------------------------------------
+All three hashes were verified locally on 2026-12-13 against the actual files in
+WampDeck-Final\. The GitHub release v2.0.0 SHA256SUMS.txt matches the Free value.
+Before publishing, run certutil -hashfile on the exact file you uploaded to the
+host and confirm it equals the hash you paste here.
