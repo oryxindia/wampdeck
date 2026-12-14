@@ -1,0 +1,29 @@
+0:00 Why WampDeck exists
+0:45 Single installer & portability
+2:00 Multi-PHP & Nginx/Apache
+3:15 URLs, hosts & trusted HTTPS
+4:20 Terminal & bundled tools
+5:10 12 CMS installers
+6:00 Doctor, snapshots, export/import
+7:00 Deploy pre-check (read-only)
+7:45 WampDeck Pro: offline license
+8:30 API & Code Studio, Health, Service Packs
+9:20 Free vs Pro, Mac/Linux roadmap
+
+--- YouTube description (first paragraph) ---
+WampDeck ek portable PHP development stack hai for Windows — Apache/Nginx, MySQL 8.4, PHP 8.3/8.2 side-by-side, trusted local HTTPS, 12 CMS, 29 languages. Free core 100% free; Pro add-on offline license ke saath. No login, no Windows services.
+Website: https://wampdeck.com (update hashes first — docs/website-update.txt)
+GitHub: https://github.com/oryxindia/wampdeck
+
+--- Pinned comment ---
+Kya aap XAMPP/Laragon use karte hain? Comment me batayein — agla video Mac/Linux port par aayega.
+
+--- Thumbnail spec (no image generated yet) ---
+Size: 1280x720
+Background: #0B111E (dark navy)
+Accent: #2ED58A (emerald green)
+Left: green W logo from assets/wampdeck.ico
+Text (bold, max 3 lines):
+  WAMPDECK 2.0
+  Portable PHP Stack
+  Free + Pro
