@@ -1,5 +1,10 @@
 # WampDeck
 
+[![Latest Release](https://img.shields.io/github/v/release/oryxindia/wampdeck?label=release)](https://github.com/oryxindia/wampdeck/releases)
+[![Downloads](https://img.shields.io/github/downloads/oryxindia/wampdeck/total?label=downloads)](https://github.com/oryxindia/wampdeck/releases)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)](https://github.com/oryxindia/wampdeck)
+[![Website](https://img.shields.io/badge/website-wampdeck.com-2ED58A)](https://wampdeck.com)
+
 **Website: [https://wampdeck.com](https://wampdeck.com)**
 
 A portable **PHP + Apache/Nginx + MySQL** development stack for Windows, modelled on Laragon: multi-PHP, automatic virtual hosts, trusted local HTTPS, Mailpit, Redis/Memcached, one-click WordPress/Laravel, a Laragon-style terminal, and a native tray panel.
@@ -9,6 +14,18 @@ No Windows services and no permanent admin rights. Everything lives inside one f
 | Projects | PHP frameworks | Tools |
 |:---:|:---:|:---:|
 | ![WampDeck project list with local and .test URLs](docs/screenshots/projects.png) | ![One-click PHP framework installer](docs/screenshots/php-frameworks.png) | ![Built-in developer tools](docs/screenshots/tools.png) |
+
+## WampDeck Pro (optional paid add-on)
+
+WampDeck Pro is a **separate, offline-licensed add-on** for agencies and developers who need more than a local stack. The free core above stays 100% free and fully functional without it.
+
+- **API & Code Studio** — project-aware code generator (Python / JavaScript / PHP / PowerShell), local API tester, encrypted credential vault, request history and collections. No Postman, no login.
+- **Health Dashboard**, **Backups with retention**, **Deploy Pull**, **PHP Config**, **Share Preview**, **Git Tools**, **Mailpit Pro**, **Service Packs** (PHP 8.5, Node 24, MariaDB, PostgreSQL, MongoDB and more), **team sync through your own private Git repo**.
+- **12 one-click PHP frameworks** (Laravel, Symfony, CodeIgniter 4, Slim, Yii 3, CakePHP 5, Nette, Laminas, Fat-Free, Flight, Phalcon 6, ThinkPHP 8).
+- Licences validate **offline** with RSA-2048; no account and no cloud service. Removing `pro\` restores the free product completely.
+- Trial builds can be requested from **support@wampdeck.com**. Product details: [https://wampdeck.com](https://wampdeck.com).
+
+Pro binaries are **not** part of this public repository or its releases; they are delivered privately to customers.
 
 ## What's inside
 
@@ -31,8 +48,6 @@ No Windows services and no permanent admin rights. Everything lives inside one f
 | Notepad++ | bundled | `bin\notepad++` |
 | Cronical | 1.3 | `bin\cronical` |
 | Adminer | bundled | `www\panel\tools\adminer.php` |
-
-> The binaries in this copy were taken from an existing local Laragon install because large downloads were failing with TLS errors on this network. `scripts\setup.ps1` only validates them; it never downloads anything.
 
 ## Quick start
 
@@ -174,7 +189,7 @@ wampdeck new shop --preset wordpress
 wampdeck php shop 8.2               :: pin this project to PHP 8.2
 wampdeck php shop --clear           :: back to the stack default
 
-wampdeck cms list                   :: nine recipes, fixed order, verified status
+wampdeck cms list                   :: twelve recipes, fixed order, verified status
 wampdeck cms install wordpress --name blog
 wampdeck new shop --cms joomla
 

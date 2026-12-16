@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/oryxindia/wampdeck/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Product website
+    url: https://wampdeck.com
+    about: Downloads, documentation and support contact.

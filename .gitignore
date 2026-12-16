@@ -1,0 +1,25 @@
+# Build outputs and binaries belong in GitHub Releases, not in source.
+WampDeck.exe
+dist/
+
+# Runtime data, logs and generated configs.
+data/
+logs/
+tmp/
+backup/
+etc/stack.json
+etc/extensions.json
+etc/nginx.conf
+etc/my.ini
+etc/ssl/
+
+# Owners and secrets must never be committed.
+owner/
+*.lic
+*.p12
+*.pfx
+*.key
+
+# Editor noise.
+.DS_Store
+Thumbs.db
